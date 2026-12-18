@@ -1519,7 +1519,7 @@ let WHITE=null;async function whiteTile(){if(WHITE)return WHITE;const c=document
 const TL=L.TileLayer.extend({getTileUrl(c){return turl(this.options.bm,c.x,c.y,this._getZoomForUrl());}});
 
 const v0=store.get('view');
-const map=L.map('map',{maxZoom:22,zoomSnap:1}).setView(v0?v0.c:[41.311,69.279],v0?v0.z:13);
+const map=L.map('map',{maxZoom:22,minZoom:3,zoomSnap:1,worldCopyJump:true}).setView(v0&&v0.z>=3?v0.c:[41.311,69.279],v0&&v0.z>=3?v0.z:13);
 let base=null;
 function setBase(){clearTimeout(dbT);dbT=setTimeout(badgeUpd,400);if(window.nwHook)setTimeout(window.nwHook,450);if(base)map.removeLayer(base);const b=BM[cur];$('#cuBox').style.display=cur==='cu'?'block':'none';$('#wbBox').style.display=cur==='wb'?'block':'none';$('#s2Box').style.display=cur==='s2'?'block':'none';if(cur==='wb')wbLoad();$('#dynL').textContent=b.dyn?(b.label?'Tanlangan: '+b.label:'Hali tanlanmagan'):'';$('#dynL').style.display=b.dyn?'block':'none';$('#mz').value=b.mz;
  if(b.u){base=new TL('',{bm:b,maxNativeZoom:b.mz,maxZoom:22,crossOrigin:'anonymous',attribution:ATTR(cur)}).addTo(map).bringToBack();
