@@ -455,7 +455,7 @@ const fmts=()=>({tifr:$('#fTifR').checked,tif:$('#fTif').checked,tifd:$('#fTifD'
 $$('#t-exp input[type=checkbox]').forEach(c=>c.addEventListener('change',updInfo));
 /* «Asl plitkalar» boshqa formatlar bilan birga ishlamaydi (ular rasmni qayta chizadi) */
 const FMT_IDS=['#fTif','#fTifD','#fPng','#fJpg','#fWebp','#fKmz'];
-function rawUI(){const on=$('#fTifR').checked;$('#crs').disabled=on;$('#crs').title=on?'Asl plitkalar faqat EPSG:3857 da (qayta proyeksiya — qayta siqish degani)':'';$('#fTifRn').style.display=on?'block':'none';['#oDraw','#oLab'].forEach(i=>{const e=$(i);e.disabled=on;e.closest('label').style.opacity=on?.45:'';});}
+function rawUI(){const on=$('#fTifR').checked;$('#crs').disabled=on;$('#crs').title=on?'Asl plitkalar faqat EPSG:3857 da (qayta proyeksiya — qayta siqish degani)':'';$('#fTifRn').style.display=on?'block':'none';}
 $('#fTifR').addEventListener('change',()=>{if($('#fTifR').checked)FMT_IDS.forEach(i=>$(i).checked=false);rawUI();updInfo();});
 FMT_IDS.forEach(i=>$(i).addEventListener('change',()=>{if($(i).checked&&$('#fTifR').checked){$('#fTifR').checked=false;rawUI();updInfo();}}));
 try{const v=localStorage.getItem('georasm.crs');if(v&&[...$('#crs').options].some(o=>o.value===v))$('#crs').value=v;}catch(e){}
@@ -755,7 +755,7 @@ $('#ex').onclick=async()=>{
  delete btn.dataset.force;btn.textContent='Rasmni yaratish va yuklab olish';
  await KV.clear();
  const vec=layers().map(l=>{const o=l.options,c=l.getBounds?l.getBounds().getCenter():l.getLatLng();return{g:l.toGeoJSON().geometry,name:l.feature?.properties?.name||'',c:[c.lat,c.lng],o:{color:o.color,weight:o.weight,fillColor:o.fillColor,fillOpacity:o.fillOpacity,fill:o.fill,stroke:o.stroke,dashArray:o.dashArray||null,radius:o.radius}};});
- const job={bm:cur,bmo:{...BM[cur]},z,F,spd:$('#spd').value,pause:Math.max(0,+$('#pz').value||0),opts:{draw:$('#oDraw').checked&&!F.tifr,lab:$('#oLab').checked&&!F.tifr,clip:$('#oClip').checked},vec,done:{},tries:{},
+ const job={bm:cur,bmo:{...BM[cur]},z,F,spd:$('#spd').value,pause:Math.max(0,+$('#pz').value||0),opts:{draw:false,lab:false,clip:$('#oClip').checked},vec,done:{},tries:{},
   regions:R.map((r,i)=>({b:[r.b.getSouth(),r.b.getWest(),r.b.getNorth(),r.b.getEast()],nm:safe(R.length>1?(i+1)+'_'+r.name:r.name)+'_z'+z,clipG:r.clipG||(r.clip?r.clip.map(l=>l.toGeoJSON().geometry):null)})),grid:mode()==='grid'};
  try{crsPrep(job,F.tifr?'3857':$('#crs').value);}catch(err){console.error(err);return toast('Koordinata tizimini tayyorlab bo\'lmadi: '+(err.message||err));}
  try{await KV.set('job',job);}catch(err){}
@@ -1267,7 +1267,7 @@ $('#oGo').onclick=async()=>{const b=BM[cur];if(!b.u)return toast('Avval asos xar
  finally{$('#oGo').disabled=false;$('#oStop').style.display='none';offInfo();setBase();}};
 /* --- loyiha fayli --- */
 $('#pSave').onclick=()=>{const c=map.getCenter();const P={georasm:1,saqlangan:new Date().toISOString(),shapes:fc(),view:{c:[c.lat,c.lng],z:map.getZoom()},bm:cur,dyn:dynSaved,cu:{u:BM.cu.u,mz:BM.cu.mz},mz:mzSaved,
- eksport:{md:mode(),mg:$('#mg').value,ez:$('#ez').value,f:fmts(),draw:$('#oDraw').checked,lab:$('#oLab').checked,clip:$('#oClip').checked,spd:$('#spd').value,pz:$('#pz').value},
+ eksport:{md:mode(),mg:$('#mg').value,ez:$('#ez').value,f:fmts(),clip:$('#oClip').checked,spd:$('#spd').value,pz:$('#pz').value},
  kosmos:{src,a:$('#xa').value,b:$('#xb').value,c:$('#xc').value,bands:xSel(),comp:$('#xComp').checked,ndvi:$('#xNdvi').checked,scl:$('#xScl').checked,cld:$('#xCld').checked,fill:$('#xFill').checked,clip:$('#xClip').checked}};
  dl(new Blob([JSON.stringify(P)],{type:'application/json'}),'loyiha_'+stamp()+'.georasm');};
 async function loadProj(f){
