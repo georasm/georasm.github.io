@@ -1418,20 +1418,28 @@ $('#dC').onclick=()=>{const c=map.getCenter();showDate(c.lat,c.lng);};
    if(s!==seq)return;grp.clearLayers();
    if(!F.length){box.textContent="Bu hudud uchun sana ma'lumoti yo'q.";return;}
    const it=F.map(f=>{const d=eDate(f.attributes||{});return{f,d,y:(d||'').slice(0,4)||'?'};}),ys=[...new Set(it.map(x=>x.y))].sort(),cnt={};
-   const cand=[];it.forEach(x=>{cnt[x.y]=(cnt[x.y]||0)+1;const g=x.f.geometry;if(!g||!g.rings)return;const c=col(x.y,ys),pl=L.polygon(rings2poly(g.rings),{pane:'dfPane',color:c,weight:2,fillColor:c,fillOpacity:0.12,interactive:false,pmIgnore:true}).addTo(grp);
-    const pb=pl.getBounds(),p1=map.latLngToContainerPoint(pb.getNorthWest()),p2=map.latLngToContainerPoint(pb.getSouthEast());
-    if(Math.abs(p2.x-p1.x)>70&&Math.abs(p2.y-p1.y)>26){const vb=map.getBounds().pad(-0.08),pos=L.latLng((Math.max(pb.getSouth(),vb.getSouth())+Math.min(pb.getNorth(),vb.getNorth()))/2,(Math.max(pb.getWest(),vb.getWest())+Math.min(pb.getEast(),vb.getEast()))/2);
-     cand.push({x,c,pos,box:[Math.min(p1.x,p2.x),Math.min(p1.y,p2.y),Math.max(p1.x,p2.x),Math.max(p1.y,p2.y)],area:Math.abs((p2.x-p1.x)*(p2.y-p1.y))});}});
-   /* yorliqlar to'qnashmasin: kattaroq bo'lak birinchi, to'qnashsa siljitiladi, joy bo'lmasa yashiriladi */
-   const mc=document.createElement('canvas').getContext('2d'),sz=map.getSize(),placed=[],H=24,G=8;
+   /* yorliq joyi (chetdagi tugmalar ostiga tushmasin, shu uchun ekran chetidan joy qoldiriladi): har bir surat bo'lagining ekranda ko'rinayotgan qismi ichidan, chegaradan eng uzoq nuqtalar */
+   const sz=map.getSize(),VR=[58,60,sz.x-58,sz.y-34];
+   const clipR=pts=>{let o=pts;for(const [ax,lim,sg] of [[0,VR[0],1],[0,VR[2],-1],[1,VR[1],1],[1,VR[3],-1]]){const q0=o;o=[];for(let j=0;j<q0.length;j++){const p=q0[j],q=q0[(j+1)%q0.length],pi=(p[ax]-lim)*sg>=0,qi=(q[ax]-lim)*sg>=0;if(pi)o.push(p);if(pi!==qi){const t=(lim-p[ax])/(q[ax]-p[ax]);o.push(ax?[p[0]+t*(q[0]-p[0]),lim]:[lim,p[1]+t*(q[1]-p[1])]);}}if(!o.length)break;}return o;};
+   const inP=(x,y,rs)=>{let c=false;for(const r of rs)for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;};
+   const dE=(x,y,rs)=>{let m=Infinity;for(const r of rs)for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j],dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/l)):0,ex=a[0]+t*dx-x,ey=a[1]+t*dy-y,d=ex*ex+ey*ey;if(d<m)m=d;}return Math.sqrt(m);};
+   const cand=[];it.forEach(x=>{cnt[x.y]=(cnt[x.y]||0)+1;const g=x.f.geometry;if(!g||!g.rings)return;const c=col(x.y,ys),parts=rings2poly(g.rings);L.polygon(parts,{pane:'dfPane',color:c,weight:2,fillColor:c,fillOpacity:0.12,interactive:false,pmIgnore:true}).addTo(grp);
+    for(const P of parts){const R=P.map(r=>r.map(ll=>{const q=map.latLngToContainerPoint(ll);return[q.x,q.y];})),o=clipR(R[0]);if(o.length<3)continue;
+     let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,ar=0;o.forEach((q,i)=>{const n=o[(i+1)%o.length];ar+=q[0]*n[1]-n[0]*q[1];if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<y0)y0=q[1];if(q[1]>y1)y1=q[1];});
+     if(x1-x0<70||y1-y0<26)continue;const rs=[o,...R.slice(1)],st=Math.max(8,Math.sqrt((x1-x0)*(y1-y0)/250)),pts=[];
+     for(let yy=y0+st/2;yy<y1;yy+=st)for(let xx=x0+st/2;xx<x1;xx+=st)if(inP(xx,yy,rs))pts.push([xx,yy,dE(xx,yy,rs)]);
+     if(!pts.length)continue;pts.sort((u,v)=>v[2]-u[2]);cand.push({x,c,rs,pts,area:Math.abs(ar/2)});}});
+   /* yorliqlar to'qnashmasin: kattaroq bo'lak birinchi; avval yorliq butunlay bo'lak ichiga sig'adigan joy, bo'lmasa markazi ichida bo'lgan joy; joy bo'lmasa yashiriladi */
+   const mc=document.createElement('canvas').getContext('2d'),placed=[],H=24,G=8;
    const hit=r=>placed.some(q=>r[0]<q[2]+G&&r[2]+G>q[0]&&r[1]<q[3]+G&&r[3]+G>q[1]);
    cand.sort((u,v)=>v.area-u.area);let nl=0;
    for(const k of cand){if(nl>=150)break;const a=k.x.f.attributes||{},res=a.SRC_RES!=null?` · ${+a.SRC_RES} m`:'',rest=(k.x.d||'').slice(5)+res;
     mc.font='700 13px Figtree,sans-serif';let w=mc.measureText(k.x.y).width;mc.font='500 12px Figtree,sans-serif';w+=mc.measureText(' '+rest).width+22;
-    const c0=map.latLngToContainerPoint(k.pos);let ok=null;
-    for(const [dx,dy] of [[0,0],[0,H+G],[0,-(H+G)],[0,2*(H+G)],[0,-2*(H+G)],[w*0.6,0],[-w*0.6,0],[w*0.6,H+G],[-w*0.6,-(H+G)]]){
-     const cx=c0.x+dx,cy=c0.y+dy,r=[cx-w/2,cy-H/2,cx+w/2,cy+H/2];
-     if(r[0]<4||r[1]<4||r[2]>sz.x-4||r[3]>sz.y-4)continue;if(cx<k.box[0]||cx>k.box[2]||cy<k.box[1]||cy>k.box[3])continue;if(hit(r))continue;ok={cx,cy,r};break;}
+    let ok=null;
+    for(const full of [1,0]){for(const [cx,cy] of k.pts){const r=[cx-w/2,cy-H/2,cx+w/2,cy+H/2];
+      if(r[0]<VR[0]||r[1]<VR[1]||r[2]>VR[2]||r[3]>VR[3])continue;
+      if(full&&!(inP(r[0],r[1],k.rs)&&inP(r[2],r[1],k.rs)&&inP(r[0],r[3],k.rs)&&inP(r[2],r[3],k.rs)&&inP(cx,r[1],k.rs)&&inP(cx,r[3],k.rs)))continue;
+      if(hit(r))continue;ok={cx,cy,r};break;}if(ok)break;}
     if(!ok)continue;placed.push(ok.r);nl++;
     L.marker(map.containerPointToLatLng([ok.cx,ok.cy]),{pane:'dfPane',interactive:false,pmIgnore:true,keyboard:false,icon:L.divIcon({className:'',iconSize:null,html:`<div style="transform:translate(-50%,-50%);white-space:nowrap;background:rgba(255,255,255,.92);color:#111;border-left:5px solid ${k.c};border-radius:6px;padding:2px 7px;font:600 12px/1.3 Figtree,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.35)"><b style="font-size:13px">${esc(k.x.y)}</b> <span style="font-weight:500;color:#444">${esc(rest)}</span></div>`})}).addTo(grp);}
    box.innerHTML='<b>Ekrandagi suratlar yili</b> <span style="color:var(--mut);font-size:13px">('+(cur==='wb'?'Wayback '+esc(rel.t):'Esri World Imagery')+')</span><div style="display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px">'+
