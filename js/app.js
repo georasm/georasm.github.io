@@ -546,6 +546,18 @@ function equirect(cv,X,Y,W,H,z){const[w,n]=px2ll(X,Y,z),[e,s]=px2ll(X+W,Y+H,z);
  for(let r=0;r<H;r++){const lat=n-(r+0.5)/H*(n-s);let sy=ll2px(0,lat,z)[1]-Y;sy=Math.max(0,Math.min(H-1,Math.floor(sy)));x.drawImage(cv,0,sy,W,1,0,r,W,1);}
  return{c,n,s,e,w};}
 const deflate=async u=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+/* --- Eksport ishchilari (Web Worker, js/export-worker.js): og'ir hisob-kitoblar fon oqimida, sahifa qotmaydi.
+   Ishchi ishlamasa (eski brauzer, fayl yuklanmadi) — har bir amal avvalgidek shu yerda bajariladi. --- */
+const WKR=(()=>{let pool=null,dead=false,seq=0,rr=0;const cb=new Map();
+ const n=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1,(innerWidth<760||(navigator.deviceMemory||8)<=4)?1:4));
+ const fail=()=>{dead=true;cb.forEach(c=>c[1](new Error('worker')));cb.clear();};
+ function init(){if(pool)return pool;pool=[];if(typeof Worker!=='function')return pool;
+  try{for(let i=0;i<n;i++){const w=new Worker('js/export-worker.js?v=37590ba3');
+   w.onmessage=e=>{const c=cb.get(e.data.id);if(!c)return;cb.delete(e.data.id);e.data.err?c[1](new Error(e.data.err)):c[0](e.data.r);};
+   w.onerror=ev=>{try{ev.preventDefault();}catch(x){}fail();};pool.push(w);}}catch(e){pool=[];}return pool;}
+ let capP=null;
+ return{caps(){return capP||(capP=(async()=>{const p=this.call({op:'caps'});if(!p)return false;try{return !!(await Promise.race([p,new Promise(r=>setTimeout(()=>r(false),3000))]));}catch(e){return false;}})());},call(msg,tr){const P=init();if(dead||!P.length)return null;const id=++seq;
+  return new Promise((ok,no)=>{cb.set(id,[ok,no]);try{P[rr++%P.length].postMessage({...msg,id},tr||[]);}catch(e){cb.delete(id);no(e);}});}};})();
 const safe=s=>String(s||'rasm').replace(/[^\p{L}\p{N} ._-]+/gu,'_').trim().slice(0,60)||'rasm';
 /* bo'laklab yuklash: har bo'lak tayyor bo'lgach brauzer xotirasiga (IndexedDB) yoziladi, to'xtasa davom ettiriladi */
 const KV=(()=>{const mem=new Map();let p=null;
@@ -596,13 +608,18 @@ async function warpBlock(job,r,X,Y,w,h,tick,dim){const g=geoJ(job),ST=32,gw=Math
  if(sw*sh>BS*BS*4)throw new Error('Qayta proyeksiya uchun blok juda katta — boshqa tizim yoki pastroq zoom tanlang');
  const sc=document.createElement('canvas');sc.width=sw;sc.height=sh;const sx=sc.getContext('2d',{willReadFrequently:true});
  const bad=await drawBlock(sx,SX,SY,sw,sh,job.z,r,dim,tick,job);if(stop)return{cv:sc,bad,src:{c:sc,X:SX,Y:SY,w:sw,h:sh}};
- const sd=sx.getImageData(0,0,sw,sh).data,cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d'),od=cx.createImageData(w,h),o=od.data;
+ let sd=sx.getImageData(0,0,sw,sh).data;const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d'),od=cx.createImageData(w,h),o=od.data;
+ const pw=WKR.call({op:'warp',sd,sw,sh,mx:mx.slice(),my:my.slice(),gw,ST,w,h,SX,SY},[sd.buffer]);let wr=null;
+ if(pw)try{wr=await pw;}catch(e){wr=null;}
+ if(wr)o.set(wr);else{if(!sd.length)sd=sx.getImageData(0,0,sw,sh).data;
+
  for(let row=0;row<h;row++){const fy=(row+0.5)/ST,j=Math.floor(fy),ty=fy-j;let q=row*w*4;
   for(let col=0;col<w;col++,q+=4){const fx=(col+0.5)/ST,i=Math.floor(fx),tx=fx-i,k=j*gw+i;
    const u=(mx[k]*(1-tx)+mx[k+1]*tx)*(1-ty)+(mx[k+gw]*(1-tx)+mx[k+gw+1]*tx)*ty-SX-0.5,v=(my[k]*(1-tx)+my[k+1]*tx)*(1-ty)+(my[k+gw]*(1-tx)+my[k+gw+1]*tx)*ty-SY-0.5;
    if(u<0||v<0||u>=sw-1||v>=sh-1)continue;const ui=u|0,vi=v|0,fu=u-ui,fv=v-vi,p=(vi*sw+ui)*4,p2=p+sw*4,a=(1-fu)*(1-fv),b=fu*(1-fv),c=(1-fu)*fv,d=fu*fv;
    o[q]=sd[p]*a+sd[p+4]*b+sd[p2]*c+sd[p2+4]*d;o[q+1]=sd[p+1]*a+sd[p+5]*b+sd[p2+1]*c+sd[p2+5]*d;o[q+2]=sd[p+2]*a+sd[p+6]*b+sd[p2+2]*c+sd[p2+6]*d;o[q+3]=sd[p+3]*a+sd[p+7]*b+sd[p2+3]*c+sd[p2+7]*d;}
   if((row&255)===255)await sleep(0);}
+ }
  cx.putImageData(od,0,0);return{cv,bad,src:{c:sc,X:SX,Y:SY,w:sw,h:sh}};}
 function jobBlocks(job){const L=[];job.regions.forEach((r,ri)=>{const{W,H}=geoJ(job).dims(r),nbx=Math.ceil(W/BS),nby=Math.ceil(H/BS);for(let by=0;by<nby;by++)for(let bx=0;bx<nbx;bx++)L.push({ri,bx,by,key:ri+':'+(by*nbx+bx)});});return L;}
 const L2B=a=>L.latLngBounds([a[0],a[1]],[a[2],a[3]]);
@@ -649,7 +666,9 @@ async function runBlock(job,blk,tick){
  const nt=(w/256)*(h/256);if(bad>nt*0.1&&tries<3){cv.width=0;if(src)src.c.width=0;return{bad,retry:true};}
  const nm=r.nm,sfx=multi?`_${by+1}-${bx+1}`:'',wf=GJ0.wf(X,Y),bi=pad7(by*nbx+bx),W8=[];
  const tc=document.createElement('canvas');tc.width=tc.height=TS;const t2=tc.getContext('2d',{willReadFrequently:true});
- if(F.tif||F.tifd)for(let ty=0;ty<Math.ceil(h/TS);ty++)for(let tx=0;tx<Math.ceil(w/TS);tx++){
+ let TW=null;if((F.tif||F.tifd)&&await WKR.caps()){try{const list=[];for(let ty=0;ty<Math.ceil(h/TS);ty++)for(let tx=0;tx<Math.ceil(w/TS);tx++)list.push([tx,ty,(by*BS/TS+ty)*ntx+(bx*BS/TS+tx),Math.min(TS,w-tx*TS),Math.min(TS,h-ty*TS)]);const bm=await createImageBitmap(cv);TW=await WKR.call({op:'tiles',bm,TS,list,tif:!!F.tif,tifd:!!F.tifd,clip,dspp,pred:CS,cs:CS,q:0.9},[bm]);}catch(e){TW=null;}}
+ if(TW)TW.forEach(it=>{if(it.J)W8.push([pre+'J:'+pad7(it.gi),{gi:it.gi,d:it.J}]);if(it.D)W8.push([pre+'D:'+pad7(it.gi),{gi:it.gi,d:it.D}]);});
+ else if(F.tif||F.tifd)for(let ty=0;ty<Math.ceil(h/TS);ty++)for(let tx=0;tx<Math.ceil(w/TS);tx++){
   const gi=(by*BS/TS+ty)*ntx+(bx*BS/TS+tx),sw=Math.min(TS,w-tx*TS),sh=Math.min(TS,h-ty*TS);
   if(F.tif){t2.fillStyle='#fff';t2.fillRect(0,0,TS,TS);t2.drawImage(cv,tx*TS,ty*TS,sw,sh,0,0,sw,sh);W8.push([pre+'J:'+pad7(gi),{gi,d:new Uint8Array(await (await blobOf(tc,'image/jpeg',0.9)).arrayBuffer())}]);}
   if(F.tifd){t2.clearRect(0,0,TS,TS);if(!clip){t2.fillStyle='#fff';t2.fillRect(0,0,TS,TS);}t2.drawImage(cv,tx*TS,ty*TS,sw,sh,0,0,sw,sh);const p=packTile(t2.getImageData(0,0,TS,TS).data,TS,dspp,CS);W8.push([pre+'D:'+pad7(gi),{gi,d:CS?await deflate(p):p}]);}}
