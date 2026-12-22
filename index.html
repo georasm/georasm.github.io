@@ -324,8 +324,8 @@
    <label class="chk"><input type="checkbox" id="fWebp"> WebP + world file (.wld, .prj)</label>
    <label class="chk"><input type="checkbox" id="fKmz"> KMZ (Google Earth uchun)</label>
    <label class="f" for="crs">Koordinata tizimi</label>
-   <select id="crs"><option value="3857" selected>Web Mercator — EPSG:3857 (manbaning o'zi)</option><option value="auto">UTM — zona avtomatik (WGS 84)</option><option value="32640">UTM 40N — EPSG:32640 (Qoraqalpog'iston g'arbi)</option><option value="32641">UTM 41N — EPSG:32641 (Xorazm, Buxoro, Navoiy)</option><option value="32642">UTM 42N — EPSG:32642 (Samarqand, Toshkent, Farg'ona…)</option><option value="32643">UTM 43N — EPSG:32643 (Andijon sharqi)</option><option value="4326">WGS 84 — EPSG:4326 (gradus)</option></select>
-   <p class="note" id="crsN">Rasm sayt ichida shu tizimga qayta proyeksiyalanadi — ArcGIS'da Project Raster shart emas. GeoTIFF, PNG/JPG/WebP (.prj bilan) va qismlar mozaikasi (.vrt) shu tizimda chiqadi; KMZ doim WGS 84.</p>
+   <select id="crs"><option value="3857" selected>Web Mercator — EPSG:3857 (manbaning o'zi)</option><option value="auto">UTM — zona avtomatik (WGS 84)</option><option value="32640">UTM 40N — EPSG:32640 (Qoraqalpog'iston g'arbi)</option><option value="32641">UTM 41N — EPSG:32641 (Xorazm, Buxoro, Navoiy)</option><option value="32642">UTM 42N — EPSG:32642 (Samarqand, Toshkent, Farg'ona…)</option><option value="32643">UTM 43N — EPSG:32643 (Andijon sharqi)</option><option value="4326">WGS 84 — EPSG:4326 (gradus)</option><option value="gk">SK-42 (Pulkovo 1942) / Gauss-Kryuger — zona avtomatik</option><option value="28410">SK-42 GK 10-zona — EPSG:28410 (Qoraqalpog'iston)</option><option value="28411">SK-42 GK 11-zona — EPSG:28411 (Xorazm, Buxoro, Navoiy, Qashqadaryo)</option><option value="28412">SK-42 GK 12-zona — EPSG:28412 (Toshkent, Samarqand, Surxondaryo, Farg'ona, Namangan)</option><option value="28413">SK-42 GK 13-zona — EPSG:28413 (Andijon, Farg'ona sharqi)</option></select>
+   <p class="note" id="crsN">Rasm sayt ichida shu tizimga qayta proyeksiyalanadi — ArcGIS'da Project Raster shart emas. GeoTIFF, PNG/JPG/WebP (.prj bilan) va qismlar mozaikasi (.vrt) shu tizimda chiqadi; KMZ doim WGS 84. SK-42 uchun WGS 84 dan o'tkazish standart parametrlar bilan qilinadi (bir necha metr farq bo'lishi mumkin); kadastr mahalliy tizimlari (MSK) ochiq emas.</p>
    </div>
    <details class="card fold">
     <summary class="h3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14 16 9"/><path d="M4 18a9 9 0 1 1 16 0"/></svg><span>Yuklash</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -425,6 +425,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@mapbox/togeojson@0.16.2/togeojson.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/proj4@2.11.0/dist/proj4.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script>
-<script src="js/app.js?v=93890010"></script>
+<script src="js/app.js?v=f1c7ca00"></script>
 </body>
 </html>
