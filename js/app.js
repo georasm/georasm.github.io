@@ -1533,7 +1533,9 @@ function trTree(r){if(r.nodeType===3)return trText(r);if(r.nodeType!==1)return;i
 let trBusy=false;new MutationObserver(ms=>{if(trBusy)return;trBusy=true;try{for(const m of ms){if(m.type==='characterData')trText(m.target);else m.addedNodes.forEach(trTree);}}finally{trBusy=false;}}).observe(document.body,{subtree:true,childList:true,characterData:true});
 const TTL={uz:'GeoRasm — xaritadan aniq rasm',ru:'GeoRasm — точный снимок с карты',en:'GeoRasm — accurate imagery from the map'};
 function setLang(l){LANG=l;try{localStorage.setItem('georasm.lang',JSON.stringify(l));}catch(e){}document.documentElement.lang=l;document.title=TTL[l];
- trBusy=true;try{trTree(document.body);}finally{trBusy=false;}try{map.pm.setLang(l==='ru'?'ru':'en');}catch(e){}updInfo();xInfo();offInfo();}
+ trBusy=true;try{trTree(document.body);}finally{trBusy=false;}try{map.pm.setLang(l==='ru'?'ru':'en');}catch(e){}updInfo();xInfo();offInfo();
+ /* kirish bloki va akkaunt tugmasi JS bilan chiziladi — yangi tilda qayta chizamiz */
+ if(window.grAcc&&grAcc.paint)grAcc.paint();}
 $('#lang').value=LANG;$('#lang').onchange=e=>setLang(e.target.value);
 /* --- DEM: Copernicus GLO-30 / GLO-90 → balandlik, qiyalik, yo'nalish, relyef soyasi, gorizontallar --- */
 function demDeriv(z,W,H,res,ND){const sl=new Float32Array(W*H).fill(ND),as=new Float32Array(W*H).fill(ND),hs=new Uint8Array(W*H);
@@ -1899,7 +1901,7 @@ const ON=!!(GR_FB.apiKey&&GR_FB.projectId);
 const FBV='12.10.0',FU=m=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}.js`;
 let A=null,F=null,auth=null,db=null,me=null,meDoc=null,ready=null,fail=false,known=false,knownRes,pending=null,lastAct='';
 const knownP=new Promise(r=>knownRes=r);
-const acc=window.grAcc={on:ON,fail:false,me:null,login:()=>doLogin()};
+const acc=window.grAcc={on:ON,fail:false,me:null,login:()=>doLogin(),paint:()=>paint()};
 const lc=s=>String(s||'').trim().toLowerCase();
 const isAdm=()=>!!me&&GR_ADMINS.map(lc).includes(lc(me.email));
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
