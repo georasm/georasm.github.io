@@ -602,7 +602,7 @@ async function drawBlock(ctx,X,Y,w,h,z,r,dim,tick,job){
   ctx.beginPath();pathOf(ctx,g,X,Y,z);
   if(/Polygon/.test(g.type)&&o.fill!==false&&o.fillOpacity>0){ctx.globalAlpha=o.fillOpacity;ctx.fillStyle=o.fillColor||o.color;ctx.fill('evenodd');ctx.globalAlpha=1;}
   if(o.stroke!==false){ctx.lineWidth=o.weight||3;ctx.strokeStyle=o.color;ctx.setLineDash(o.dashArray?String(o.dashArray).split(/[ ,]+/).map(Number):[]);ctx.stroke();ctx.setLineDash([]);}});
- if(o.lab){const fs=Math.min(40,Math.max(14,Math.round(Math.min(dim.W,dim.H)/40)));ctx.font=`800 ${fs}px Figtree,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=Math.max(3,fs/5);ctx.strokeStyle='rgba(0,0,0,.75)';ctx.fillStyle='#fff';
+ if(o.lab){const fs=Math.min(40,Math.max(14,Math.round(Math.min(dim.W,dim.H)/40)));ctx.font=`800 ${fs}px Inter,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=Math.max(3,fs/5);ctx.strokeStyle='rgba(0,0,0,.75)';ctx.fillStyle='#fff';
   job.vec.forEach(v=>{if(!v.name||!v.c)return;const[x,y]=ll2px(v.c[1],v.c[0],z);ctx.strokeText(v.name,x-X,y-Y);ctx.fillText(v.name,x-X,y-Y);});}
  return bad;}
 const blobOf=(cv,t,q)=>new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('Rasmni kodlab bo\'lmadi (xotira yetmadi?)')),t,q));
@@ -1406,7 +1406,7 @@ $('#prGo').onclick=async()=>{const st=$('#prSt'),b=BM[cur];if(!b.u)return toast(
   const vec=layers().map(l=>{const o=l.options,c=l.getBounds?l.getBounds().getCenter():l.getLatLng();return{g:l.toGeoJSON().geometry,name:l.feature?.properties?.name||'',c:[c.lat,c.lng],o:{color:o.color,weight:(o.weight||3)*s*dpi/150,fillColor:o.fillColor,fillOpacity:o.fillOpacity,fill:o.fill,stroke:o.stroke,dashArray:o.dashArray||null,radius:(o.radius||6)*s*dpi/150}};});
   let dn=0;const tot=(AW/256)*(AH/256);stop=false;
   await drawBlock(mx,AX,AY,AW,AH,z,{},{W:AW,H:AH},()=>{dn++;st.textContent=`Plitkalar: ${dn}/${tot}`;},{bmo:b,vec,opts:{draw:$('#prShp').checked,lab:$('#prShp').checked,clip:false},spd:'mid'});
-  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');{const ft=c.fillText.bind(c);c.fillText=(t,x,y)=>ft(trS(String(t)),x,y);}const F=n=>`${n*k/3.2}px Figtree,Arial,sans-serif`;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');{const ft=c.fillText.bind(c);c.fillText=(t,x,y)=>ft(trS(String(t)),x,y);}const F=n=>`${n*k/3.2}px Inter,Arial,sans-serif`;
   c.fillStyle='#fff';c.fillRect(0,0,W,H);c.imageSmoothingQuality='high';c.drawImage(mc,ex0-AX,ey0-AY,ew,eh,fx,fy,fw,fh);mc.width=0;
   c.strokeStyle='#111';c.lineWidth=0.5*k;c.strokeRect(fx,fy,fw,fh);
   c.fillStyle='#111';c.textBaseline='top';c.font='800 '+F(18);c.fillText($('#prT').value||trS('Xarita'),mg,mg);c.font=F(9);c.fillStyle='#555';c.fillText($('#prN').value||'',mg,mg+9*k);
@@ -1458,7 +1458,7 @@ let dMk=null;
 async function showDate(lat,lng){const b=BM[cur],z=Math.min(map.getZoom(),b.mz),box=$('#dInfo');box.style.display='block';box.textContent='Surat sanasi aniqlanmoqda…';
  if(dMk)map.removeLayer(dMk);dMk=L.circleMarker([lat,lng],{radius:7,color:'#f2a516',weight:3,fill:false,pmIgnore:true,interactive:false}).addTo(map);
  let h;try{h=(await dateAt(cur,b,lat,lng,z)).t;}catch(e){h='<span class="warn">Sana olinmadi: '+esc(e.message)+' (internetni tekshiring)</span>';}box.innerHTML=h;
- L.popup({maxWidth:320,className:'dPop',...popPad()}).setLatLng([lat,lng]).setContent('<div style="font:15px/1.45 Figtree,sans-serif">'+h+'</div>').openOn(map);}
+ L.popup({maxWidth:320,className:'dPop',...popPad()}).setLatLng([lat,lng]).setContent('<div style="font:15px/1.45 Inter,sans-serif">'+h+'</div>').openOn(map);}
 $('#dC').onclick=()=>{const c=map.getCenter();showDate(c.lat,c.lng);};
 /* --- suratlar sanasi qatlami: Esri / Wayback metadata chegaralari, yili bilan --- */
 {map.createPane('dfPane').style.zIndex=395;map.getPane('dfPane').style.pointerEvents='none';
@@ -1500,14 +1500,14 @@ $('#dC').onclick=()=>{const c=map.getCenter();showDate(c.lat,c.lng);};
    const hit=r=>placed.some(q=>r[0]<q[2]+G&&r[2]+G>q[0]&&r[1]<q[3]+G&&r[3]+G>q[1]);
    cand.sort((u,v)=>v.area-u.area);let nl=0;
    for(const k of cand){if(nl>=150)break;const a=k.x.f.attributes||{},res=a.SRC_RES!=null?` · ${+a.SRC_RES} m`:'',rest=(k.x.d||'').slice(5)+res;
-    mc.font='700 13px Figtree,sans-serif';let w=mc.measureText(k.x.y).width;mc.font='500 12px Figtree,sans-serif';w+=mc.measureText(' '+rest).width+22;
+    mc.font='700 13px Inter,sans-serif';let w=mc.measureText(k.x.y).width;mc.font='500 12px Inter,sans-serif';w+=mc.measureText(' '+rest).width+22;
     let ok=null;
     for(const full of [1,0]){for(const [cx,cy] of k.pts){const r=[cx-w/2,cy-H/2,cx+w/2,cy+H/2];
       if(r[0]<VR[0]||r[1]<VR[1]||r[2]>VR[2]||r[3]>VR[3])continue;
       if(full&&!(inP(r[0],r[1],k.rs)&&inP(r[2],r[1],k.rs)&&inP(r[0],r[3],k.rs)&&inP(r[2],r[3],k.rs)&&inP(cx,r[1],k.rs)&&inP(cx,r[3],k.rs)))continue;
       if(hit(r))continue;ok={cx,cy,r};break;}if(ok)break;}
     if(!ok)continue;placed.push(ok.r);nl++;
-    L.marker(map.containerPointToLatLng([ok.cx,ok.cy]),{pane:'dfPane',interactive:false,pmIgnore:true,keyboard:false,icon:L.divIcon({className:'',iconSize:null,html:`<div style="transform:translate(-50%,-50%);white-space:nowrap;background:rgba(255,255,255,.92);color:#111;border-left:5px solid ${k.c};border-radius:6px;padding:2px 7px;font:600 12px/1.3 Figtree,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.35)"><b style="font-size:13px">${esc(k.x.y)}</b> <span style="font-weight:500;color:#444">${esc(rest)}</span></div>`})}).addTo(grp);}
+    L.marker(map.containerPointToLatLng([ok.cx,ok.cy]),{pane:'dfPane',interactive:false,pmIgnore:true,keyboard:false,icon:L.divIcon({className:'',iconSize:null,html:`<div style="transform:translate(-50%,-50%);white-space:nowrap;background:rgba(255,255,255,.92);color:#111;border-left:5px solid ${k.c};border-radius:6px;padding:2px 7px;font:600 12px/1.3 Inter,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.35)"><b style="font-size:13px">${esc(k.x.y)}</b> <span style="font-weight:500;color:#444">${esc(rest)}</span></div>`})}).addTo(grp);}
    box.innerHTML='<b>Ekrandagi suratlar yili</b> <span style="color:var(--mut);font-size:13px">('+(cur==='wb'?'Wayback '+esc(rel.t):'Esri World Imagery')+')</span><div style="display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px">'+
     ys.slice().reverse().map(y=>`<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:14px;height:14px;border-radius:3px;background:${col(y,ys)};display:inline-block"></i>${esc(y)} <span style="color:var(--mut)">(${cnt[y]})</span></span>`).join('')+
     '</div><div style="font-size:13px;color:var(--mut);margin-top:6px">Qizil — eski, ko\'k — yangi surat. Aniq kunni bilish uchun joyni bosing.</div>';
@@ -1881,7 +1881,7 @@ function GeoGlobe(cv){
   ctx.strokeStyle='#cfd6e0';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-6,0);ctx.lineTo(6,0);ctx.stroke();
   ctx.fillStyle='#d9b45a';ctx.fillRect(-5,-6,10,12);ctx.fillStyle='#f3e3b0';ctx.fillRect(-5,-6,10,3);
   ctx.fillStyle='#1b2333';ctx.beginPath();ctx.arc(0,6.5,2.2,0,7);ctx.fill();ctx.restore();
-  if(v[2]>0.25){ctx.font=`600 ${Math.round(S/48)}px Figtree,sans-serif`;ctx.fillStyle='rgba(220,235,255,.78)';ctx.fillText(s.n,p[0]+16*sc,p[1]-12*sc);}}
+  if(v[2]>0.25){ctx.font=`600 ${Math.round(S/48)}px Inter,sans-serif`;ctx.fillStyle='rgba(220,235,255,.78)';ctx.fillText(s.n,p[0]+16*sc,p[1]-12*sc);}}
  function frame(now){if(!tex)return;const dt=last?Math.min(0.1,(now-last)/1000):0;last=now;const t=now/1000;
   if(!RM)lon-=dt*0.06;
   ctx.clearRect(0,0,S,S);
