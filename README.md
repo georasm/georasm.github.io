@@ -1,19 +1,5 @@
-# GeoRasm
+# GeoRasm → GeoTasvir
 
-Xaritadan koordinatali rasm (GeoTIFF) olish uchun bepul onlayn vosita: https://georasm.github.io/
+Sayt yangi nom va manzilga ko'chdi: https://geotasvir.github.io/ (kod: https://github.com/geotasvir/geotasvir.github.io)
 
-## Fayllar tuzilishi
-
-| Fayl | Nima bor |
-|---|---|
-| `index.html` | Sahifa: matnlar, tugmalar, oynalar |
-| `css/style.css` | Saytning ko'rinishi (ranglar, shriftlar, joylashuv) |
-| `js/app.js` | Saytning barcha ishlash kodi: xarita, eksport, kosmos, statistika, tarjimalar |
-| `libs/` | Tayyor kutubxonalar: Leaflet, Leaflet-Geoman, JSZip va ularning CSS fayllari. Ular deyarli o'zgarmaydi, shuning uchun brauzer ularni xotirasida saqlaydi |
-| `robots.txt`, `sitemap.xml`, `google….html` | Google qidiruvi uchun |
-
-`css/style.css` va `js/app.js` havolalaridagi `?v=…` belgisi fayl o'zgarganda yangilanadi. Shunda foydalanuvchi brauzeri eski nusxani emas, yangisini yuklaydi.
-
-## Muallif
-
-Mamajonov Umidjon — Telegram: @MamajonovUmidjon
+Bu repozitoriyada faqat yangi manzilga o'tkazadigan sahifa qoldi. Brauzerida saqlangan shape'lari bor odamga avval ularni yuklab olish taklif qilinadi. Eski kod shu repozitoriya tarixida turibdi.
